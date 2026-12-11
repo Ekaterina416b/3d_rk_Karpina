@@ -1,0 +1,60 @@
+newmtl grass
+Kd 0.27 0.42 0.2
+Ks 0.02 0.02 0.02
+Ns 8
+
+newmtl asphalt
+Kd 0.17 0.17 0.19
+Ks 0.06 0.06 0.06
+Ns 20
+
+newmtl apron
+Kd 0.3 0.3 0.32
+Ks 0.05 0.05 0.05
+Ns 20
+
+newmtl paint
+Kd 0.92 0.92 0.9
+Ks 0.05 0.05 0.05
+Ns 10
+
+newmtl yellow
+Kd 0.9 0.75 0.15
+Ks 0.05 0.05 0.05
+Ns 10
+
+newmtl wall
+Kd 0.8 0.78 0.72
+Ks 0.1 0.1 0.1
+Ns 20
+
+newmtl glass
+Kd 0.1 0.2 0.32
+Ks 0.6 0.6 0.6
+Ns 90
+
+newmtl roof
+Kd 0.35 0.18 0.15
+Ks 0.05 0.05 0.05
+Ns 10
+
+newmtl metal
+Kd 0.55 0.58 0.62
+Ks 0.3 0.3 0.3
+Ns 40
+
+newmtl tower
+Kd 0.88 0.88 0.86
+Ks 0.1 0.1 0.1
+Ns 20
+
+newmtl leaf
+Kd 0.1 0.32 0.12
+Ks 0.02 0.02 0.02
+Ns 8
+
+newmtl trunk
+Kd 0.3 0.2 0.12
+Ks 0.02 0.02 0.02
+Ns 8
+
