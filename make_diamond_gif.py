@@ -1,13 +1,3 @@
-"""Анимация: алмаз (diamond.obj) летает над аэропортом (airport.obj).
-
-Нейросеть выдала только данные: airport.obj/.mtl (ландшафт) и trajectory.json
-(временная сетка: центр фигуры, 3 угла ориентации, положение источника света,
-положение наблюдателя и 3 угла взгляда для каждого отсчёта). Всё остальное -
-собственный код ниже: чтение OBJ, преобразования, перспективная проекция,
-отсечение, z-буфер, освещение по Блинну-Фонгу, карта теней, сборка GIF.
-
-Запуск:  python make_diamond_gif.py
-"""
 from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -16,7 +6,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 
-# ============================ преобразования ==================================
+#  преобразования
 def rot_x(a):
     c, s = np.cos(a), np.sin(a)
     return np.array([[1, 0, 0], [0, c, -s], [0, s, c]])
@@ -62,7 +52,7 @@ def look_matrix(eye, target, up=(0, 0, 1)):
     return np.stack([f, left, u], axis=1)
 
 
-# ============================ OBJ / MTL =======================================
+
 DEFAULT_MAT = {"kd": (0.7, 0.7, 0.7), "ks": 0.0, "ns": 10.0}
 
 
@@ -180,7 +170,7 @@ def repair_convex(mesh, eps=1e-6):
     return Mesh(V, np.array(faces, int), mats, mesh.materials), removed, added
 
 
-# ============================ растеризатор ====================================
+#  растеризатор 
 def clip_near(tris, ids, near):
     """Отсечение треугольников по плоскости x = near (Сазерленд-Ходжман)."""
     inside = tris[:, :, 0] >= near
@@ -264,9 +254,9 @@ def rasterize(tris, ids, f, cx, cy, W, H, chunk=160):
     return depth, idb
 
 
-# ============================ рендер кадра ====================================
-SKY_H = np.array([0.78, 0.86, 0.95])      # цвет неба у горизонта (он же цвет тумана)
-SKY_Z = np.array([0.30, 0.52, 0.85])      # цвет неба в зените
+#  рендер кадра
+SKY_H = np.array([0.78, 0.86, 0.95])      
+SKY_Z = np.array([0.30, 0.52, 0.85])     
 LIGHT_COL = np.array([1.0, 0.95, 0.86])
 LIGHT_I, FOG_K, GAMMA = 3.0, 1.0 / 9000.0, 2.2
 NEAR = 1.0
@@ -288,7 +278,7 @@ class Scene:
 
         dia = load_obj(paths["diamond"])
         e0, bad0 = check_mesh(dia)
-        dia, removed, added = repair_convex(dia)      # в diamond.obj есть дефектные грани
+        dia, removed, added = repair_convex(dia)      
         self.repair_info = (bad0, removed, added, check_mesh(dia))
         self.dia_v = dia.vertices * meta["object"]["scale"]
         self.dia_f = dia.faces
@@ -338,7 +328,7 @@ def render_frame(args):
     ct, ci = clip_near(tc, ids, NEAR)
     depth, idb = rasterize(ct, ci, f, cx, cy, Wr, Hr)
 
-    # --- 3. карта теней из точки источника света ---------------------------------
+   
     Lp = np.array(fr["light"]["position"])
     RL = look_matrix(Lp, (0, 0, 0))
     fl = (SM / 2) / np.tan(np.radians(50))
@@ -346,13 +336,13 @@ def render_frame(args):
     lt, li = clip_near(tl, ids, NEAR)
     smap, _ = rasterize(lt, li, fl, SM / 2, SM / 2, SM, SM)
 
-    # --- 4. отложенное затенение -------------------------------------------------
+    
     jj, ii = np.meshgrid(np.arange(Wr) + 0.5, np.arange(Hr) + 0.5)
     dcam = np.stack([np.ones_like(jj), -(jj - cx) / f, -(ii - cy) / f], -1)   # лучи
     dw = dcam @ Rc.T
     dw /= np.linalg.norm(dw, axis=-1, keepdims=True)
 
-    # небо (+ диск источника света)
+    
     elev = np.clip(dw[..., 2], 0, 1)
     img = SKY_H + (SKY_Z - SKY_H) * np.power(elev, 0.6)[..., None]
     toL = (Lp - eye) / np.linalg.norm(Lp - eye)
@@ -369,7 +359,7 @@ def render_frame(args):
     V = eye - P
     dist = np.linalg.norm(V, axis=1)
     V /= dist[:, None]
-    N = np.where(((N * V).sum(1) < 0)[:, None], -N, N)        # двусторонняя поверхность
+    N = np.where(((N * V).sum(1) < 0)[:, None], -N, N)       
     Lv = Lp - P
     Ld = np.linalg.norm(Lv, axis=1)
     L = Lv / Ld[:, None]
@@ -404,9 +394,9 @@ def render_frame(args):
     col = col * fog + srgb2lin(SKY_H) * (1 - fog)
     img[m] = col
 
-    img = 1.0 - np.exp(-1.1 * img)                              # тональное отображение
+    img = 1.0 - np.exp(-1.1 * img)                              
     img = np.power(np.clip(img, 0, 1), 1 / GAMMA)
-    img = img.reshape(H, SS, W, SS, 3).mean((1, 3))              # SSAA
+    img = img.reshape(H, SS, W, SS, 3).mean((1, 3))             
     return (img * 255 + 0.5).astype(np.uint8)
 
 
@@ -418,7 +408,7 @@ def build_gif(frames, path, dt, hud_times):
         d.rectangle([4, 4, 96, 18], fill=(0, 0, 0))
         d.text((8, 6), f"t = {tt:4.1f} s", fill=(255, 255, 255))
         imgs.append(im)
-    # единая палитра по нескольким кадрам - без мерцания цветов
+   
     sample = imgs[:: max(1, len(imgs) // 8)]
     wd, ht = imgs[0].size
     mont = Image.new("RGB", (wd, ht * len(sample)))
